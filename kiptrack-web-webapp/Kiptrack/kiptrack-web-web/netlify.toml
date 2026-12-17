@@ -1,0 +1,19 @@
+# Used when the Netlify site's "Base directory" is this folder.
+# publish = "." means this directory (which contains index.html) is deployed.
+
+[build]
+  # Generates config.js from SUPABASE_URL and SUPABASE_ANON_KEY (site env vars).
+  # The path climbs to the repo root, so this only works when this folder is
+  # used as the base directory of the same repository.
+  command = "node ../../../scripts/write-config.mjs config.js"
+  publish = "."
+
+# Set SUPABASE_URL and SUPABASE_ANON_KEY in the Netlify UI
+# (Site settings > Environment variables). They are deliberately not
+# committed here: placeholder values would silently ship to the browser.
+
+# Redirects must be an array of tables; a [redirects] table was ignored.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,19 @@
+# Used when the Netlify site's "Base directory" is the Kiptrack folder
+# (the Expo app). `npm run build` runs `expo export --platform web`,
+# which writes the static web build to dist/.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# There is no functions directory in this project, so the previous
+# [functions] directory = "Kiptrack/functions" entry (a path that could never
+# resolve from this base directory) has been removed.
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

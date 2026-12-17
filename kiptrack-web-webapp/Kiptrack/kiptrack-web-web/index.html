@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="kiptrack — search and browse the marketplace catalog.">
+  <meta name="theme-color" content="#121316">
+  <title>kiptrack — Browse items</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#products-grid">Skip to items</a>
+
+  <header class="app-header">
+    <div class="logo-lockup" aria-label="kiptrack">
+      <span class="logo-mark" aria-hidden="true">
+        <span class="logo-k">K</span>
+        <span class="logo-dot" aria-hidden="true"></span>
+      </span>
+      <span class="logo-wordmark"><span class="logo-kip">kip</span><span class="logo-track">track</span></span>
+    </div>
+    <h1 class="visually-hidden">kiptrack — item search</h1>
+  </header>
+
+  <main class="app">
+    <p id="data-note" class="data-note" role="status" hidden></p>
+
+    <section class="search-form" aria-label="Search items">
+      <label class="visually-hidden" for="search-input">Search items, categories</label>
+      <div class="search-field">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="9" cy="9" r="5.5"></circle>
+          <path d="M13.5 13.5L17 17"></path>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search items, categories…"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        <button type="button" id="clear-search" class="search-clear" hidden aria-label="Clear search">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M6 6L14 14M14 6L6 14"></path>
+          </svg>
+        </button>
+      </div>
+      <button type="button" id="search-submit" class="btn btn-primary">Search</button>
+    </section>
+
+    <section class="filters" id="filters" aria-label="Category filters">
+      <div class="filters-label">Categories</div>
+      <div class="filter-row" id="filter-row">
+        <!-- Filter chips are injected by JavaScript -->
+      </div>
+      <div class="filter-row filter-row--actions">
+        <div class="filter-chunk">
+          <label class="toggle">
+            <input type="checkbox" id="in-stock-only" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            In stock only
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="free-delivery-only" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            Free delivery
+          </label>
+        </div>
+        <div class="filter-chunk filter-chunk--end">
+          <button type="button" id="copy-filters" class="btn btn-secondary">Copy link</button>
+          <label class="sort">
+            Sort
+            <select id="sort-select">
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
+    </section>
+
+    <section class="results" aria-label="Results">
+      <p id="results-count" class="results-count" role="status" aria-live="polite"></p>
+
+      <div class="products" id="products-grid">
+        <!-- Product cards are injected by JavaScript -->
+      </div>
+    </section>
+
+    <div id="no-results" class="empty-state" hidden>
+      <div class="empty-scene" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4 4"></path>
+        </svg>
+      </div>
+      <h2>No matches found</h2>
+      <p id="no-results-message">Try a different search or clear the filters.</p>
+      <button type="button" id="reset-filters" class="btn btn-secondary">Clear filters</button>
+    </div>
+
+    <div id="error-state" class="error-state" hidden>
+      <h2>Catalog unavailable</h2>
+      <p id="error-message"></p>
+      <button type="button" id="retry" class="btn btn-secondary" hidden>Try again</button>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>kiptrack</span>
+    <span>Catalog view</span>
+  </footer>
+
+  <dialog id="product-dialog" class="product-dialog" aria-labelledby="product-dialog-title">
+    <div class="dialog-shell">
+      <button type="button" id="product-dialog-close" class="dialog-close" aria-label="Close item details">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M6 6L14 14M14 6L6 14"></path>
+        </svg>
+      </button>
+      <div id="product-dialog-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Mobile-only: scroll-to-top FAB -->
+  <button type="button" id="fab-scroll-top" class="fab-scroll-top" aria-label="Scroll to top">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M10 16V4M4 10l6-6 6 6"></path>
+    </svg>
+  </button>
+
+  <!-- Mobile-only: toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Mobile-only: pull-to-refresh indicator -->
+  <div id="pull-refresh" class="pull-refresh" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M10 3a7 7 0 1 1-7 7"></path>
+    </svg>
+  </div>
+
+  <!-- Mobile-only: bottom navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="#" class="bottom-nav-item is-active" data-nav="home">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M3 10l7-7 7 7v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1v-7z"></path>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a href="#search-input" class="bottom-nav-item" data-nav="search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <circle cx="9" cy="9" r="5.5"></circle>
+        <path d="M13.5 13.5L17 17"></path>
+      </svg>
+      <span>Search</span>
+    </a>
+    <a href="#filters" class="bottom-nav-item" data-nav="filter">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M3 5h14M5 10h10M7 15h6"></path>
+      </svg>
+      <span>Filter</span>
+    </a>
+    <a href="#products-grid" class="bottom-nav-item" data-nav="browse">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+        <rect x="11" y="3" width="6" height="6" rx="1"></rect>
+        <rect x="3" y="11" width="6" height="6" rx="1"></rect>
+        <rect x="11" y="11" width="6" height="6" rx="1"></rect>
+      </svg>
+      <span>Browse</span>
+    </a>
+  </nav>
+
+  <noscript>This page needs JavaScript enabled to show items.</noscript>
+
+  <script src="/config.js"></script>
+  <script src="/main.js" defer></script>
+</body>
+</html>

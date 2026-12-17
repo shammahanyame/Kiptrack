@@ -520,12 +520,12 @@ SELECT
 
 -- ── Reviews (verified purchasers) ────────────────────────────
 INSERT INTO reviews (id, product_id, seller_id, buyer_id, order_item_id,
-                    rating, title, body, is_verified_purchase, status)
+                    rating, title, body, is_verified_purchase, status, locale)
 SELECT
   gen_random_uuid(), pr.id, pr.seller_id, o.buyer_id, oi.id,
   5, 'Robe magnifique, parfait ajustement',
   'Recueillie en 3 jours. La bordure kente est exactement comme sur la photo. Je repererai.',
-  TRUE, 'published'
+  TRUE, 'published', 'fr'
 FROM orders o
 JOIN order_items oi ON oi.order_id = o.id
 JOIN products pr ON pr.id = oi.product_id
@@ -534,12 +534,12 @@ WHERE o.buyer_id = :'buyer_id'
   AND pr.sku = 'WXDR-001';
 
 INSERT INTO reviews (id, product_id, seller_id, buyer_id, order_item_id,
-                    rating, title, body, is_verified_purchase, status)
+                    rating, title, body, is_verified_purchase, status, locale)
 SELECT
   gen_random_uuid(), pr.id, pr.seller_id, o.buyer_id, oi.id,
   4, 'Texture incroyable',
   'Tissu magnifiquement tissé. La livraison a pris plus de temps que prevu mais en valait la peine.',
-  TRUE, 'published'
+  TRUE, 'published', 'fr'
 FROM orders o
 JOIN order_items oi ON oi.order_id = o.id
 JOIN products pr ON pr.id = oi.product_id

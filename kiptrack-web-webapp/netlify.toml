@@ -1,0 +1,22 @@
+# Netlify configuration for trackme.netlify.app
+#
+# Netlify reads this file when the site's "Base directory" is the repository
+# root. The deployable app is the static site in Kiptrack/kiptrack-web-web,
+# so the publish directory below is what must contain index.html.
+
+[build]
+  # No bundling step: the only build work is generating config.js so the
+  # browser gets the Supabase URL and anon key from site environment vars
+  # rather than from a committed file.
+  command = "node scripts/write-config.mjs"
+  publish = "Kiptrack/kiptrack-web-web"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Serve index.html for unknown paths so deep links do not fall through to
+# Netlify's "Page not found" page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
