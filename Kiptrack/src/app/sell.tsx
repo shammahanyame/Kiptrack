@@ -26,6 +26,7 @@ import { useListing } from '@/hooks/use-seller';
 import { useTheme } from '@/hooks/use-theme';
 import { detectLocale } from '@/lib/format';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { setListingCostPrice } from '@/lib/seller';
 import { useAuth } from '@/state/auth';
 
 const locale = detectLocale();
@@ -51,6 +52,7 @@ export default function SellScreen() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
+  const [costPrice, setCostPrice] = useState('');
   const [stock, setStock] = useState('1');
   const [categoryId, setCategoryId] = useState('');
   const [visibility, setVisibility] = useState<'active' | 'inactive'>('active');
@@ -74,6 +76,7 @@ export default function SellScreen() {
     setTitle(listing.title);
     setDescription(listing.description);
     setPrice(String(listing.priceMinor));
+    setCostPrice(listing.costPriceMinor != null ? String(listing.costPriceMinor) : '');
     setStock(String(listing.stockQty));
     setCategoryId(listing.categoryId);
     setVisibility(listing.status);
@@ -113,6 +116,7 @@ export default function SellScreen() {
   const save = async () => {
     setError('');
     const priceAmount = Number(price.replace(/[\s,]/g, ''));
+    const costPriceAmount = costPrice.trim() ? Number(costPrice.replace(/[\s,]/g, '')) : null;
     const stockAmount = Number(stock);
 
     if (!isSupabaseConfigured) return setError('Supabase is not configured for this app.');
@@ -124,6 +128,9 @@ export default function SellScreen() {
     if (!categoryId) return setError('Choose a category.');
     if (!Number.isSafeInteger(priceAmount) || priceAmount < 1) {
       return setError('Enter a whole-number price greater than zero.');
+    }
+    if (costPriceAmount != null && (!Number.isSafeInteger(costPriceAmount) || costPriceAmount < 0)) {
+      return setError('Enter a whole-number cost price (0 or more).');
     }
     if (!Number.isSafeInteger(stockAmount) || stockAmount < 0) {
       return setError('Enter how many you have in stock (0 is allowed).');
@@ -183,14 +190,23 @@ export default function SellScreen() {
           })),
       };
 
+      let savedProductId = editingId;
       if (editingId) {
         const { error: updateError } = await supabase.from('products').update(row).eq('id', editingId);
         if (updateError) throw updateError;
       } else {
-        const { error: insertError } = await supabase
+        const { data: inserted, error: insertError } = await supabase
           .from('products')
-          .insert({ ...row, seller_id: user.id });
+          .insert({ ...row, seller_id: user.id })
+          .select('id')
+          .single();
         if (insertError) throw insertError;
+        savedProductId = inserted?.id ?? null;
+      }
+
+      // Save the owner-only cost price (powers the profit dashboard).
+      if (savedProductId && costPriceAmount != null) {
+        await setListingCostPrice(savedProductId, costPriceAmount);
       }
 
       reloadCatalog();
@@ -369,6 +385,14 @@ export default function SellScreen() {
             onChangeText={setPrice}
             placeholder="e.g. 15000"
             keyboardType="number-pad"
+          />
+          <FormField
+            label="Cost price (XAF) — private"
+            value={costPrice}
+            onChangeText={setCostPrice}
+            placeholder="What you paid (not shown to buyers)"
+            keyboardType="number-pad"
+            hint="Used to compute your profit. Only you can see this."
           />
           <FormField
             label="Quantity available"

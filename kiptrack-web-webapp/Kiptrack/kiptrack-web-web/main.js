@@ -336,6 +336,95 @@ function reviewStrings() {
   return REVIEW_STRINGS[preferredLocale()] || REVIEW_STRINGS.en;
 }
 
+// ---------------------------------------------------------------------------
+// UI strings (EN / FR)
+// ---------------------------------------------------------------------------
+
+const UI_STRINGS = {
+  en: {
+    searchPlaceholder: 'Search items, categories…',
+    searchButton: 'Search',
+    categoriesLabel: 'Categories',
+    inStockOnly: 'In stock only',
+    freeDelivery: 'Free delivery',
+    copyLink: 'Copy link',
+    sortLabel: 'Sort',
+    sortRelevance: 'Relevance',
+    sortNewest: 'Newest',
+    sortPriceAsc: 'Price: low to high',
+    sortPriceDesc: 'Price: high to low',
+    items: (count) => (count === 1 ? '1 item' : `${count} items`),
+    itemsOf: (visible, total) => `${visible} of ${total} items`,
+    noMatchesTitle: 'No matches found',
+    noMatchesTry: 'Try a different search or clear the filters.',
+    clearFilters: 'Clear filters',
+    catalogUnavailable: 'Catalog unavailable',
+    tryAgain: 'Try again',
+    loadingCatalog: 'Loading catalog…',
+    catalogError: 'We could not reach the catalog. Check your connection and try again.',
+    demoNote: 'Demo catalog — connect Supabase to show live products.',
+    inStock: (qty) => `${qty} in stock`,
+    outOfStock: 'Currently out of stock',
+    freeDeliveryBadge: 'Free delivery',
+    deliveryCalculated: 'Delivery calculated at checkout',
+    noDescription: 'No description provided for this item yet.',
+    category: 'Category',
+    sku: 'SKU',
+    shipping: 'Shipping',
+    stock: 'Stock',
+    itemNumber: 'Item number',
+    demoItem: (title) => `Demo item — ${title} is not from the live catalog.`,
+    linkCopied: 'Filtered link copied to clipboard.',
+    copyFailed: 'Copy failed — copy the address bar instead.',
+    linkCopiedButton: 'Link copied',
+    shareWhatsApp: 'Share on WhatsApp',
+    shareMessage: (title, url) => `Check out ${title} on Kiptrack: ${url}`,
+  },
+  fr: {
+    searchPlaceholder: 'Rechercher des articles, catégories…',
+    searchButton: 'Rechercher',
+    categoriesLabel: 'Catégories',
+    inStockOnly: 'En stock uniquement',
+    freeDelivery: 'Livraison gratuite',
+    copyLink: 'Copier le lien',
+    sortLabel: 'Trier',
+    sortRelevance: 'Pertinence',
+    sortNewest: 'Plus récents',
+    sortPriceAsc: 'Prix : croissant',
+    sortPriceDesc: 'Prix : décroissant',
+    items: (count) => (count === 1 ? '1 article' : `${count} articles`),
+    itemsOf: (visible, total) => `${visible} sur ${total} articles`,
+    noMatchesTitle: 'Aucun résultat',
+    noMatchesTry: 'Essayez une autre recherche ou effacez les filtres.',
+    clearFilters: 'Effacer les filtres',
+    catalogUnavailable: 'Catalogue indisponible',
+    tryAgain: 'Réessayer',
+    loadingCatalog: 'Chargement du catalogue…',
+    catalogError: 'Impossible de joindre le catalogue. Vérifiez votre connexion et réessayez.',
+    demoNote: 'Article démo — connectez Supabase pour afficher les produits réels.',
+    inStock: (qty) => `${qty} en stock`,
+    outOfStock: 'Actuellement en rupture de stock',
+    freeDeliveryBadge: 'Livraison gratuite',
+    deliveryCalculated: 'Livraison calculée au paiement',
+    noDescription: 'Aucune description pour cet article.',
+    category: 'Catégorie',
+    sku: 'Référence',
+    shipping: 'Livraison',
+    stock: 'Stock',
+    itemNumber: 'Numéro article',
+    demoItem: (title) => `Article démo — ${title} ne provient pas du catalogue réel.`,
+    linkCopied: 'Lien filtré copié dans le presse-papiers.',
+    copyFailed: 'Échec de la copie — copiez la barre d\'adresse.',
+    linkCopiedButton: 'Lien copié',
+    shareWhatsApp: 'Partager sur WhatsApp',
+    shareMessage: (title, url) => `Découvrez ${title} sur Kiptrack : ${url}`,
+  },
+};
+
+function uiStrings() {
+  return UI_STRINGS[preferredLocale()] || UI_STRINGS.en;
+}
+
 function stars(rating, { ghost = false } = {}) {
   const filled = Math.min(5, Math.max(0, Math.round(rating)));
   const star = ghost ? '\u2606' : '\u2605';
@@ -536,7 +625,7 @@ async function loadCatalog() {
 
   hideError();
   elements.productsGrid.setAttribute('aria-busy', 'true');
-  elements.resultsCount.textContent = 'Loading catalog…';
+  elements.resultsCount.textContent = uiStrings().loadingCatalog;
   elements.noResults.hidden = true;
   renderSkeletons(6);
 
@@ -567,7 +656,7 @@ async function loadCatalog() {
   } catch (error) {
     console.error(error);
     showError(
-      'We could not reach the catalog. Check your connection and try again.',
+      uiStrings().catalogError,
       {
         retry: true,
       },
@@ -582,7 +671,7 @@ function renderDataNote() {
   if (!elements.dataNote) return;
   if (state.source === 'demo') {
     elements.dataNote.hidden = false;
-    elements.dataNote.textContent = 'Demo catalog — connect Supabase to show live products.';
+    elements.dataNote.textContent = uiStrings().demoNote;
   } else {
     elements.dataNote.hidden = true;
     elements.dataNote.textContent = '';
@@ -703,11 +792,11 @@ function renderProducts(products) {
 }
 
 function updateResultsCount(matchingCount, visibleCount) {
-  const label = matchingCount === 1 ? 'item' : 'items';
+  const s = uiStrings();
   const text =
     visibleCount === matchingCount
-      ? `${matchingCount} ${label}`
-      : `${visibleCount} of ${matchingCount} ${label}`;
+      ? s.items(matchingCount)
+      : s.itemsOf(visibleCount, matchingCount);
   const previous = elements.resultsCount.textContent;
   elements.resultsCount.textContent = text;
 
@@ -789,7 +878,7 @@ function announceCopy(message) {
   }
   if (!elements.copyFiltersButton) return;
 
-  elements.copyFiltersButton.textContent = 'Link copied';
+  elements.copyFiltersButton.textContent = uiStrings().linkCopiedButton;
   showToast(message);
   window.setTimeout(() => {
     if (elements.copyFiltersButton) elements.copyFiltersButton.textContent = 'Copy link';
@@ -802,7 +891,7 @@ async function copyFiltersLink() {
 
   try {
     await navigator.clipboard.writeText(url);
-    announceCopy('Filtered link copied to clipboard.');
+    announceCopy(uiStrings().linkCopied);
     return;
   } catch {
     /* clipboard unavailable or denied; use the selection fallback */
@@ -825,7 +914,7 @@ async function copyFiltersLink() {
   field.remove();
 
   announceCopy(
-    copied ? 'Filtered link copied to clipboard.' : 'Copy failed — copy the address bar instead.',
+    copied ? uiStrings().linkCopied : uiStrings().copyFailed,
   );
 }
 
@@ -875,12 +964,13 @@ function updateClearButton() {
 
 function updateNoResultsMessage(visibleCount) {
   if (!elements.noResultsMessage) return;
+  const s = uiStrings();
   if (visibleCount > 0) {
-    elements.noResultsMessage.textContent = 'Try a different search or clear the filters.';
+    elements.noResultsMessage.textContent = s.noMatchesTry;
     return;
   }
   if (state.query.trim() && state.category) {
-    const name = categoryNameFor(state.category) || 'items';
+    const name = categoryNameFor(state.category) || '';
     elements.noResultsMessage.textContent = `No ${name} match “${state.query.trim()}”.`;
   } else if (state.query.trim()) {
     elements.noResultsMessage.textContent = `Nothing matches “${state.query.trim()}”.`;
@@ -1010,15 +1100,16 @@ function buildDetail(product) {
   const price = formatMoney(product.priceMinor, product.currencyMinor);
   const category = categoryNameFor(product.categoryId);
 
+  const s = uiStrings();
   const stockLabel = inStock
-    ? `${product.stockQty} in stock`
-    : 'Currently out of stock';
+    ? s.inStock(product.stockQty)
+    : s.outOfStock;
 
   const shippingLabel = product.isShippingFree
-    ? 'Free delivery'
+    ? s.freeDeliveryBadge
     : product.shippingMinor > 0
       ? `${formatMoney(product.shippingMinor, product.currencyMinor)} delivery`
-      : 'Delivery calculated at checkout';
+      : s.deliveryCalculated;
 
   const body = `
     ${renderImage(product, { alt: product.title, className: 'detail-image' })}
@@ -1030,16 +1121,21 @@ function buildDetail(product) {
         <span class="product-badge ${inStock ? '' : 'is-out-of-stock'}">${escapeHtml(stockLabel)}</span>
         <span class="product-badge">${escapeHtml(shippingLabel)}</span>
       </div>
-      <p class="detail-desc">${escapeHtml(product.description || 'No description provided for this item yet.')}</p>
+      <p class="detail-desc">${escapeHtml(product.description || s.noDescription)}</p>
       <dl class="detail-list">
-        ${detailRow('Category', category)}
-        ${detailRow('SKU', product.sku)}
-        ${detailRow('Shipping', shippingLabel)}
-        ${detailRow('Stock', stockLabel)}
-        ${detailRow('Item number', product.id)}
+        ${detailRow(s.category, category)}
+        ${detailRow(s.sku, product.sku)}
+        ${detailRow(s.shipping, shippingLabel)}
+        ${detailRow(s.stock, stockLabel)}
+        ${detailRow(s.itemNumber, product.id)}
       </dl>
       ${detailUseNote(product)}
       ${state.source === 'demo' ? demoNote(product) : ''}
+      <div class="detail-share">
+        <button type="button" class="btn btn-secondary detail-share-btn" data-share-whatsapp="${escapeHtml(product.id)}">
+          ${escapeHtml(s.shareWhatsApp)}
+        </button>
+      </div>
     </div>
     ${reviewSection(product.id)}
   `;
@@ -1061,7 +1157,8 @@ function detailUseNote(product) {
 }
 
 function demoNote(product) {
-  return `<p class="detail-note">Demo item — ${escapeHtml(product.title)} is not from the live catalog.</p>`;
+  const s = uiStrings();
+  return `<p class="detail-note">${escapeHtml(s.demoItem(product.title))}</p>`;
 }
 
 function findProduct(id) {
@@ -1240,6 +1337,20 @@ function bindEvents() {
     closeDetail();
   });
 
+  // WhatsApp share: open a share link for the product in the dialog.
+  elements.dialog?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-share-whatsapp]');
+    if (!button) return;
+    const productId = button.dataset.shareWhatsapp;
+    const product = findProduct(productId);
+    if (!product) return;
+    const url = `${location.origin}${location.pathname}#product/${encodeURIComponent(product.id)}`;
+    const s = uiStrings();
+    const text = s.shareMessage(product.title, url);
+    const shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
+  });
+
   // Backdrop click closes the dialog (the click lands on the dialog element
   // itself only when the backdrop is hit).
   elements.dialog?.addEventListener('click', (event) => {
@@ -1322,9 +1433,56 @@ function cacheElements() {
   elements.pullRefresh = document.getElementById('pull-refresh');
 }
 
+function localizeStaticUI() {
+  const s = uiStrings();
+  if (elements.searchInput) elements.searchInput.placeholder = s.searchPlaceholder;
+  if (elements.submitButton) elements.submitButton.textContent = s.searchButton;
+  const filtersLabel = document.querySelector('.filters-label');
+  if (filtersLabel) filtersLabel.textContent = s.categoriesLabel;
+  const inStockLabel = document.querySelector('label[for="in-stock-only"]') || document.querySelector('#in-stock-only')?.closest('label');
+  if (inStockLabel) {
+    const textNode = Array.from(inStockLabel.childNodes).find((n) => n.nodeType === 3);
+    if (textNode) textNode.textContent = ` ${s.inStockOnly}`;
+  }
+  const freeDeliveryLabel = document.querySelector('#free-delivery-only')?.closest('label');
+  if (freeDeliveryLabel) {
+    const textNode = Array.from(freeDeliveryLabel.childNodes).find((n) => n.nodeType === 3);
+    if (textNode) textNode.textContent = ` ${s.freeDelivery}`;
+  }
+  if (elements.copyFiltersButton) elements.copyFiltersButton.textContent = s.copyLink;
+  const sortLabel = document.querySelector('.sort');
+  if (sortLabel) {
+    const firstText = Array.from(sortLabel.childNodes).find((n) => n.nodeType === 3);
+    if (firstText) firstText.textContent = `${s.sortLabel} `;
+  }
+  if (elements.sortSelect) {
+    const opts = elements.sortSelect.options;
+    if (opts[0]) opts[0].textContent = s.sortRelevance;
+    if (opts[1]) opts[1].textContent = s.sortNewest;
+    if (opts[2]) opts[2].textContent = s.sortPriceAsc;
+    if (opts[3]) opts[3].textContent = s.sortPriceDesc;
+  }
+  const footer = document.querySelector('.app-footer');
+  if (footer) {
+    const spans = footer.querySelectorAll('span');
+    if (spans[1]) spans[1].textContent = s.catalogUnavailable === 'Catalog unavailable' ? 'Catalog view' : 'Vue catalogue';
+  }
+  const noResultsTitle = document.querySelector('#no-results h2');
+  if (noResultsTitle) noResultsTitle.textContent = s.noMatchesTitle;
+  const resetBtn = document.getElementById('reset-filters');
+  if (resetBtn) resetBtn.textContent = s.clearFilters;
+  const errorTitle = document.querySelector('#error-state h2');
+  if (errorTitle) errorTitle.textContent = s.catalogUnavailable;
+  const retryBtn = document.getElementById('retry');
+  if (retryBtn) retryBtn.textContent = s.tryAgain;
+  const dataNote = document.getElementById('data-note');
+  if (dataNote) dataNote.textContent = s.demoNote;
+}
+
 function init() {
   cacheElements();
   applyUrlFilters();
+  localizeStaticUI();
   bindEvents();
   loadCatalog().then(syncDialogWithHash);
 }

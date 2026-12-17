@@ -135,10 +135,12 @@ export default function ProductDetailScreen() {
   };
 
   const shareProduct = async () => {
+    const url = `https://kiptrack.app/product/${product.id}`;
     try {
       await Share.share({
         title: product.title,
-        message: `${product.title} — ${formatMoney(product.priceMinor, locale)} on Kiptrack`,
+        message: `${product.title} — ${formatMoney(product.priceMinor, locale)} on Kiptrack\n${url}`,
+        url,
       });
     } catch {
       // Sharing is best-effort; ignore cancellation.

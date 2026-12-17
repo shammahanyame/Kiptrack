@@ -1658,6 +1658,14 @@ body {
     padding: 12px 14px;
   }
 
+  /* WhatsApp share button in detail dialog */
+  .detail-share {
+    margin-top: 16px;
+  }
+  .detail-share-btn {
+    width: 100%;
+  }
+
   /* FAB for scroll-to-top */
   .fab-scroll-top {
     display: grid;

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/button';
@@ -17,6 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { detectLocale, formatMoney } from '@/lib/format';
 import {
   ORDER_STATUS_LABEL,
+  deliveryCode,
   updateOrderStatus,
   type OrderStatus,
   type SellerOrder,
@@ -75,6 +76,8 @@ export default function SellerDashboardScreen() {
     start.setHours(0, 0, 0, 0);
     const startMs = start.getTime();
 
+    const costByProduct = new Map(listings.map((listing) => [listing.id, listing.costPriceMinor]));
+
     const buckets = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(startMs - (6 - index) * dayMs);
       return {
@@ -82,11 +85,13 @@ export default function SellerDashboardScreen() {
           .toLocaleDateString(locale === 'fr' ? 'fr-CM' : 'en-CM', { weekday: 'narrow' })
           .slice(0, 2),
         totalMinor: 0,
+        profitMinor: 0,
       };
     });
 
     let soldUnits = 0;
     let revenueMinor = 0;
+    let profitMinor = 0;
     let weekMinor = 0;
     let liveOrders = 0;
 
@@ -96,17 +101,27 @@ export default function SellerDashboardScreen() {
       revenueMinor += order.sellerTotalMinor;
       soldUnits += order.items.reduce((sum, item) => sum + item.qty, 0);
 
+      let orderProfit = 0;
+      for (const item of order.items) {
+        const cost = costByProduct.get(item.product);
+        if (cost != null) {
+          orderProfit += (item.priceMinor - cost) * item.qty;
+        }
+      }
+      profitMinor += orderProfit;
+
       const placed = new Date(order.createdAt);
       if (Number.isNaN(placed.getTime())) continue;
       const index = Math.floor((placed.getTime() - startMs) / dayMs) + 6;
       if (index < 0 || index > 6) continue;
       buckets[index].totalMinor += order.sellerTotalMinor;
+      buckets[index].profitMinor += orderProfit;
       weekMinor += order.sellerTotalMinor;
     }
 
     const maxMinor = Math.max(1, ...buckets.map((bucket) => bucket.totalMinor));
 
-    return { buckets, maxMinor, soldUnits, revenueMinor, weekMinor, liveOrders };
+    return { buckets, maxMinor, soldUnits, revenueMinor, profitMinor, weekMinor, liveOrders };
   }, [orders]);
 
   const lowStock = useMemo(
@@ -251,6 +266,10 @@ export default function SellerDashboardScreen() {
               <ThemedText variant="bodyStrong">{formatMoney(insights.revenueMinor, locale)}</ThemedText>
               <ThemedText variant="footnote" tone="textSecondary">All time</ThemedText>
             </View>
+            <View style={styles.insight}>
+              <ThemedText variant="bodyStrong">{formatMoney(insights.profitMinor, locale)}</ThemedText>
+              <ThemedText variant="footnote" tone="textSecondary">Profit</ThemedText>
+            </View>
           </View>
 
           {insights.liveOrders === 0 ? (
@@ -353,7 +372,24 @@ export default function SellerDashboardScreen() {
                         <ThemedText variant="price">{formatMoney(listing.priceMinor, locale)}</ThemedText>
                         <Badge label={live ? 'LIVE' : 'PAUSED'} tone={live ? 'accent' : 'neutral'} />
                       </View>
+                      {listing.costPriceMinor != null ? (
+                        <ThemedText variant="footnote" tone="textSecondary">
+                          Profit per item: {formatMoney(listing.priceMinor - listing.costPriceMinor, locale)}
+                        </ThemedText>
+                      ) : null}
                       <View style={styles.rowActions}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Share ${listing.title} on WhatsApp`}
+                          hitSlop={8}
+                          onPress={() => {
+                            const url = `https://kiptrack.app/product/${listing.id}`;
+                            const text = `${listing.title} — ${formatMoney(listing.priceMinor, locale)} on Kiptrack\n${url}`;
+                            const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                            Linking.openURL(waUrl).catch(() => {});
+                          }}>
+                          <ThemedText variant="footnote" tone="accentText">Share</ThemedText>
+                        </Pressable>
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={`Edit ${listing.title}`}
@@ -449,6 +485,9 @@ export default function SellerDashboardScreen() {
 
                   <ThemedText variant="footnote" tone="textTertiary">
                     {order.address.phone} · Deliver to {order.address.name}
+                  </ThemedText>
+                  <ThemedText variant="footnote" tone="accentText">
+                    Delivery code: {deliveryCode(order.id)}
                   </ThemedText>
                 </View>
               );

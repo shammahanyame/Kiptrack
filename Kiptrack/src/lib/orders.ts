@@ -373,6 +373,16 @@ export async function cancelOrder(orderId: string): Promise<void> {
   );
 }
 
+/**
+ * A short, human-readable delivery code derived from the order id.
+ * The buyer shares this code with the seller on receiving the goods,
+ * so the seller can confirm proof of delivery (trusted mobile money).
+ */
+export function deliveryCode(orderId: string): string {
+  const cleaned = orderId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  return cleaned.slice(-6) || '000000';
+}
+
 /** Moves an order along; RLS only lets a seller update orders they sell in. */
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
   const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);

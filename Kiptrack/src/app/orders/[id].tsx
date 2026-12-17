@@ -13,7 +13,7 @@ import { Radius, ScreenPadding, Spacing } from '@/constants/theme';
 import { useBuyerOrder } from '@/hooks/use-orders';
 import { useTheme } from '@/hooks/use-theme';
 import { detectLocale, formatMoney } from '@/lib/format';
-import { cancelOrder, ORDER_STEPS, ORDER_STATUS_LABEL } from '@/lib/orders';
+import { cancelOrder, deliveryCode, ORDER_STEPS, ORDER_STATUS_LABEL } from '@/lib/orders';
 import { paymentMethodLabel } from '@/lib/payments';
 import { useCart } from '@/state/cart';
 
@@ -205,6 +205,16 @@ export default function OrderDetailScreen() {
         </View>
 
         <View style={[styles.card, { borderColor: theme.border }]}>
+          <ThemedText variant="headline">Delivery code</ThemedText>
+          <ThemedText variant="title" style={styles.numeric}>
+            {deliveryCode(order.id)}
+          </ThemedText>
+          <ThemedText variant="footnote" tone="textSecondary">
+            Share this code with the seller only when you have received the goods.
+          </ThemedText>
+        </View>
+
+        <View style={[styles.card, { borderColor: theme.border }]}>
           <ThemedText variant="headline">Delivery</ThemedText>
           <ThemedText variant="callout">{order.address.name}</ThemedText>
           <ThemedText variant="footnote" tone="textSecondary">
@@ -260,6 +270,7 @@ const styles = StyleSheet.create({
   stepBody: { flex: 1, gap: Spacing.half, paddingBottom: Spacing.two },
   itemRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.three },
   itemTitle: { flex: 1 },
+  numeric: { fontVariant: ['tabular-nums'] },
   divider: { height: StyleSheet.hairlineWidth },
   bar: {
     position: 'absolute',
